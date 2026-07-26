@@ -17,6 +17,17 @@
     --line:#D7DAD4;
     --measure:66ch;
   }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#15181D;
+      --ink:#E4E6E1;
+      --blue:#8CA2F2;
+      --blue-soft:#54639F;
+      --amber:#D9A852;
+      --dim:#8A929B;
+      --line:#2E333A;
+    }
+  }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
@@ -63,6 +74,9 @@
     font-size:clamp(2.3rem,5.5vw,3.6rem);line-height:1.08;margin-bottom:1.4rem;
   }
   .dek{font-size:1.22rem;font-style:italic;color:var(--dim);max-width:52ch;line-height:1.5}
+  .meta{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--dim);margin-top:1.2rem}
+  .ask{font-style:italic;color:var(--dim);margin:-.4rem 0 1.3rem;max-width:var(--measure)}
   hr.rule{border:0;border-top:1px solid var(--line);margin:3.6rem 0}
   section{margin-bottom:3.8rem}
   .layer-tag{
@@ -106,9 +120,17 @@
   .refs .alt{color:var(--dim)}
   .refnote{font-size:.95rem;color:var(--dim);font-style:italic;max-width:var(--measure)}
   @media(max-width:900px){
-    .rail{display:none}
+    .rail{
+      flex-direction:row;top:3px;bottom:auto;right:0;width:auto;height:42px;
+      overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);
+      align-items:center;gap:2px;padding:0 10px;justify-content:flex-start;
+    }
+    .rail a{padding:4px 8px;border-left:0;border-bottom:2px solid transparent}
+    .rail a.active{border-left-color:transparent;border-bottom-color:var(--blue)}
+    .rail a .tick{display:none}
+    .rail .cap{display:none}
     .bar{display:block}
-    .page{padding:3.4rem 1.3rem 4rem}
+    .page{padding:4.6rem 1.3rem 4rem}
     body{font-size:1.08rem}
   }
 </style>
@@ -130,6 +152,8 @@
   <div class="cap bottom">CORE</div>
   <a href="#l11"><span class="tick"></span>11</a>
   <div class="cap bottom" style="padding-top:6px">ASCENT</div>
+  <a href="#coda"><span class="tick"></span>C</a>
+  <a href="#refs"><span class="tick"></span>A</a>
 </nav>
 
 <main class="page">
@@ -137,9 +161,10 @@
   <div class="eyebrow">A descent in ten layers</div>
   <h1>It feels like magic.<br>It is not magic.</h1>
   <p class="dek">Ten layers deep into a language model, following the questions one curious user actually asked.</p>
+  <p class="meta">July 2026 · A 30-minute read</p>
 </header>
 
-<p>Consider what happens when you type a question into an AI assistant and press enter. Somewhere, in under a second, an answer begins flowing onto your screen — fluent, coherent, apparently instant. It feels like magic. It is not magic. It is ten layers of engineering, mathematics, and open scientific mystery, stacked so carefully that the seams disappear.</p>
+<p>Consider what happens when you type a question into an AI assistant and press enter. Somewhere, in under a second, an answer begins flowing onto your screen — fluent, coherent, apparently instant. It feels like magic. It is not magic. It is ten layers of engineering, mathematics, and open scientific mystery — ten layers down, and one loop back up — stacked so carefully that the seams disappear.</p>
 
 <p>This essay peels those layers one at a time. It follows the path of a real conversation — a sequence of questions that began with a mundane worry ("where does my data go?") and ended, nine questions later, at the frontier of what anyone on Earth understands about these systems. Each question cracked open the layer beneath it. That descent is the structure here, because it is the natural one: from jurisdiction to hardware, from hardware to speed, from speed to the strange shape of machine thought, and finally to the uncomfortable truth about what we have built.</p>
 
@@ -177,8 +202,9 @@
 <section id="l1">
 <div class="layer-tag">LAYER 01</div>
 <h2>Whose Servers, Whose Laws</h2>
+<p class="ask">"Wait — does my question go through China?"</p>
 <p>Start at the outermost layer, the one that has nothing to do with intelligence at all: where does your question physically go?</p>
-<p>When you use an AI model through an intermediary — a routing service, an app, a coding tool — your words travel as plain text to whoever actually hosts the model. That word, <em>hosts</em>, hides the first important distinction in the field: the difference between open and closed weights.</p>
+<p>When you use an AI model through an intermediary — a routing service, an app, a coding tool — your words travel encrypted in transit, but they arrive <em>readable</em> to whoever actually hosts the model. Encryption protects the pipe, not the destination. That word, <em>hosts</em>, hides the first important distinction in the field: the difference between open and closed weights.</p>
 <p>The weights <em>are</em> the model — billions of numbers produced by training, saved in a file. Whoever holds that file can run the intelligence. Closed-weight companies (the makers of Claude and GPT) never let the file leave their buildings; you may only send text in and receive text out through their API. Open-weight companies publish the file for anyone to download. Once K3's weights became public, any hosting company on any continent could serve it — which is precisely why the question "does my data go through China?" has a different answer before and after a weights release. Before: every request flows to the lab's own infrastructure, under its home country's laws. After: you can choose a host in your own jurisdiction, and the original lab never sees a byte.</p>
 
 <figure>
@@ -216,15 +242,17 @@
 </figure>
 
 <p>One clarification worth carrying: open <em>weights</em> is not open <em>source</em>. You get the finished artifact, not the recipe — not the training data, not the code, not the ability to reproduce it. The line is now officially drawn: the Open Source Initiative's 2024 definition of open-source AI requires code, parameters, <em>and</em> enough data information to recreate the system — a bar open-weight releases deliberately do not clear. You can drive the car; you cannot see the factory.</p>
+<p>Jurisdiction is only half of the original worry, though. The other half: once your words arrive, are they <em>kept</em>? That answer is policy, not physics. Some providers retain prompts for a window of days and reserve the right to train future models on them; others contractually promise zero retention, especially on business tiers; consumer defaults are usually the loosest. Nothing in the technology forces either choice — which is why the honest answer to "is my data used for training?" is always "read the specific agreement you are under," never "yes" or "no." Self-hosting open weights is the one arrangement that closes the question entirely: the model runs where you can watch it, and there is no second party left to trust.</p>
 <p class="bridge">So the first layer is about power and jurisdiction, not technology. But it immediately raises a physical question. If a model is a file you can download — how big is that file?</p>
 </section>
 
 <section id="l2">
 <div class="layer-tag">LAYER 02</div>
 <h2>The Weight of the Weights</h2>
+<p class="ask">"You said the model is a file. How big is the file?"</p>
 <p>Big. The arithmetic is blunt: parameter count times bytes per parameter. A small open model is a few gigabytes and fits on a laptop. A frontier-scale model with trillions of parameters is <em>terabytes</em> — K3's weights run to several thousand gigabytes depending on precision. Downloading them is the easy part. Running them is the problem, because for fast inference the entire model must sit in GPU memory, and no single machine on Earth has that much.</p>
 <p>So how do the hosting companies do it? Not with one supercomputer. With a farm of small clusters.</p>
-<p>The building block is a node: one server with eight GPUs wired together by ultra-fast interconnects, letting them pool their memory almost as one. Chain a handful of nodes with datacenter-grade networking and you get a small cluster — perhaps 64 GPUs — big enough to hold one copy of the model, carved across the chips like a jigsaw. Some pieces split each layer's math across GPUs; some assign different layers to different machines, an assembly line for tokens; and models like K3 have a natural fault line for carving that we will meet at the core.</p>
+<p>The building block is a node: one server with eight GPUs wired together by ultra-fast interconnects, letting them pool their memory almost as one. Chain a handful of nodes with datacenter-grade networking and you get a small cluster — call it eight nodes, 64 GPUs — big enough to hold one copy of the model, carved across the chips like a jigsaw. Some pieces split each layer's math across GPUs; some assign different layers to different machines, an assembly line for tokens; and models like K3 have a natural fault line for carving that we will meet at the core.</p>
 
 <figure>
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GPUs nest into nodes, nodes into clusters, clusters replicate behind a load balancer">
@@ -277,9 +305,10 @@
 <section id="l3">
 <div class="layer-tag">LAYER 03</div>
 <h2>The Illusion of Instant</h2>
+<p class="ask">"Then why does the answer start appearing the moment I hit enter?"</p>
 <p>Because you are being shown the work before it is finished.</p>
 <p>Real response times are hundreds of milliseconds to the first word — not microseconds. The perceived instantness comes from <strong>streaming</strong>: the moment the first token (a word-sized chunk of text; Layer 8 explains why chunks, not words) exists, it starts flowing to your screen, and generation stays ahead of your reading speed. The same answer, delivered only when complete, would feel like a thirty-second stall. Nothing about the computation changed. Only the delivery did. A great deal of what feels like machine speed is actually stagecraft — hiding latency rather than eliminating it.</p>
-<p>Beneath the stagecraft, inference has two phases with opposite personalities. <strong>Prefill</strong> reads your entire prompt in one massively parallel pass — the kind of computation GPUs were born for, so even a very long prompt takes about a second. Prefill leaves behind something crucial: a <em>cache</em> of the model's internal representation of everything it just read, parked in GPU memory. Then <strong>decode</strong> begins: generating the answer one token at a time, each new token consulting that cache rather than re-reading the prompt. Each step is a few milliseconds. The chips synchronize in microseconds. The farm, for all its sprawl, adds astonishingly little delay.</p>
+<p>Beneath the stagecraft, inference has two phases with opposite personalities. <strong>Prefill</strong> reads your entire prompt in one massively parallel pass — the kind of computation GPUs were born for, so a few pages of prompt cost well under a second — and even a book-length one costs seconds, not minutes. Prefill leaves behind something crucial: a <em>cache</em> of the model's internal representation of everything it just read, parked in GPU memory. Then <strong>decode</strong> begins: generating the answer one token at a time, each new token consulting that cache rather than re-reading the prompt. Each step is a few milliseconds. The chips synchronize in microseconds. The farm, for all its sprawl, adds astonishingly little delay.</p>
 
 <figure>
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline of prefill then decode with streaming">
@@ -318,8 +347,10 @@
 <section id="l4">
 <div class="layer-tag">LAYER 04</div>
 <h2>The Mind With No Backspace</h2>
+<p class="ask">"If it's still writing — how does it know where the sentence is going?"</p>
 <p>It does not know where it is going. And this is the strangest fact in the entire stack.</p>
 <p>There is no hidden answer, computed first, that streaming gradually reveals. The token stream <em>is</em> the thinking. Each word is generated by consulting everything before it — your prompt plus every word the model has already said — and choosing what comes next. Coherence is maintained not by foresight but by relentless re-reading: word five hundred is written with word fifty in full view, so the model cannot contradict itself by forgetting. It can only contradict itself by <em>committing</em> — because generation is append-only. A streamed token cannot be un-said. There is no backspace.</p>
+<p>And "choosing what comes next" deserves one more beat of honesty, because it is not really choosing — it is <em>rolling</em>. The model's raw output at every step is a probability distribution over its entire vocabulary: this token 61%, that one 9%, a long tail of thousands more. A token is then <em>sampled</em> — a weighted dice roll. A dial called temperature tunes the gamble: low temperature clings to the likeliest word, good for code and contracts; higher temperature lets the long tail speak, buying variety and occasional brilliance at the price of occasional derailment. This is why the same question, asked twice, returns two different answers — not indecision, but design. Under every fluent sentence, dice are rolling.</p>
 <p>Picture a speaker improvising without notes. A skilled one stays coherent by tracking everything already said. But if the opening framing turns out wrong halfway through, there are only two moves: steer awkwardly within it, or stop and say "actually, let me reconsider" out loud. Models do both, visibly. Older models, forced to give a verdict before their reasoning, would sometimes blurt the wrong verdict — and then rationalize it, fluently, because the verdict was now part of the record they had to stay consistent with.</p>
 <p>The fix reshaped the field: let the model think <em>before</em> the visible answer begins. Modern systems generate a hidden scratchpad — a reasoning phase — and only then stream the answer, now written with the conclusion already in hand. The careful speaker who pauses before opening their mouth. Where that pausing habit came from is a story for Layer 9.</p>
 
@@ -364,6 +395,7 @@
 <section id="l5">
 <div class="layer-tag">LAYER 05</div>
 <h2>The Courier and the Truck</h2>
+<p class="ask">"One word at a time, through trillions of parameters — why isn't that slow?"</p>
 <p>Here is a secret about decode: it is slow for a mundane reason. Not the math — the <em>memory</em>. Producing one token requires streaming the model's entire bulk through the GPU, just to emit a single word. Then again for the next word. The compute units mostly sit idle, waiting on memory. It is a delivery truck driving across town to deliver one envelope, over and over.</p>
 <p>The fix, called speculative decoding, is one of those ideas that sounds like cheating. Pair the giant model with a tiny, fast, mediocre one. The small model — the courier on a bike — races ahead and <em>guesses</em> the next several tokens. Then the truck makes one trip to verify all the guesses at once, which costs about the same as generating a single token, thanks to the same parallelism that makes prefill fast. Correct guesses are accepted in bulk. At the first wrong guess, the rest are discarded and the big model's own word is used instead.</p>
 
@@ -389,18 +421,19 @@
   </g>
   <line x1="30" y1="158" x2="550" y2="158" stroke="var(--line)"/>
   <text x="30" y="182" class="svg-dim">5 tokens accepted at courier speed · 1 corrected at truck price ·</text>
-  <text x="30" y="198" class="svg-dim">output identical to the truck working alone</text>
+  <text x="30" y="198" class="svg-dim">output indistinguishable from the truck working alone</text>
 </svg>
 <figcaption><b>FIG. 5</b> — Speculative decoding. Checking k guesses in parallel costs about one token's worth of work, so every correct guess is nearly free speed.</figcaption>
 </figure>
 
-<p>The beautiful part: the output is mathematically identical to what the big model would have produced alone. The giant has final say on every single token. You simply skip the expensive trips wherever the courier was right — and the courier is right often, because much of language is predictable. "The Golden Gate ___" does not need trillions of parameters to finish. Easy stretches fly; hard tokens fall back to full price. This is why streamed text sometimes feels bursty — sprinting through boilerplate, hitching on the tricky parts. You are watching the courier and the truck trade off in real time.</p>
+<p>The beautiful part: the trick costs nothing in quality. The output is statistically indistinguishable from the big model working alone — same dice, same odds — because the giant has final say on every single token. You simply skip the expensive trips wherever the courier was right — and the courier is right often, because much of language is predictable. "The Golden Gate ___" does not need trillions of parameters to finish. Easy stretches fly; hard tokens fall back to full price. This is why streamed text sometimes feels bursty — sprinting through boilerplate, hitching on the tricky parts. You are watching the courier and the truck trade off in real time.</p>
 <p class="bridge">So predictability is the engine of the machine's speed. But predictability has a second face. A system built to continue text plausibly will continue it plausibly even when the truth runs out — and nothing inside it rings an alarm when that happens.</p>
 </section>
 
 <section id="l6">
 <div class="layer-tag">LAYER 06</div>
 <h2>Perfect Form, No Facts</h2>
+<p class="ask">"It gave me a citation that doesn't exist. Why would it make one up?"</p>
 <p>Start with a puzzle: why does a model invent a citation that does not exist — complete with plausible authors, a real-sounding journal, a year that fits?</p>
 <p>The training objective was never "be correct." It was "produce plausible continuations of text." Truth and plausibility overlap most of the time, which is why models are useful at all. Hallucination lives in the gap between them, and it is structural, not a bug awaiting a patch.</p>
 <p>The mechanics: the model must always emit <em>something</em> — abstaining is just another sequence of words, and it only comes out if the probabilities favor it. Ask about an obscure paper, and the model, having read thousands of citations, knows the <em>shape</em> of one flawlessly even when no memory backs the specifics. It has the form of knowledge without the facts, and the forgery is convincing precisely because it is statistically perfect and factually empty.</p>
@@ -439,6 +472,7 @@
 <section id="l7">
 <div class="layer-tag">LAYER 07</div>
 <h2>Lost in the Middle</h2>
+<p class="ask">"It ignored the instructions I gave it half an hour ago. Where did they go?"</p>
 <p>Model makers advertise context windows the way carmakers advertise top speed — a million tokens! — and the number is honest in the same misleading way. The window is how much the model can <em>accept</em>. How much it can <em>use well</em> is a different figure.</p>
 <p>The cost side first. That cache from Layer 3 — the model's working memory — grows with every token read, and each new token must consult everything already cached. Done naively, doubling the context roughly quadruples the reading work. Taming this scaling wall has driven much of recent architecture research; K3's headline mechanisms are, underneath the branding, attacks on exactly this cost.</p>
 <p>The behavior side is stranger. Models retrieve information near the <em>beginning</em> and <em>end</em> of their context far more reliably than information buried in the middle — a U-shaped curve, documented in research titled, aptly, "Lost in the Middle." Hand a model fifty documents and ask about the twenty-fifth, and accuracy sags. Partly this mirrors human writing, where the important material clusters at starts and ends; the model learned our habits.</p>
@@ -469,6 +503,7 @@
 <section id="l8">
 <div class="layer-tag">LAYER 08</div>
 <h2>The Compression Bargains</h2>
+<p class="ask">"Why can't something this smart count the r's in strawberry?"</p>
 <p>Two great compressions make this technology practical, and each strikes a bargain with a cost. (A confession about placement: one of them — tokenization — is chronologically the <em>first</em> thing that happens to your prompt, before any layer we have visited. We meet it here, late, because compression only becomes interesting once you have seen what memory costs.)</p>
 <p><strong>The first compresses the model itself.</strong> Weights are just numbers, and it turns out neural networks tolerate having those numbers rounded — aggressively. Quantization maps each weight to a coarser grid: half the bits, then half again. The knowledge survives because it was never stored in any single weight's precise value; it is smeared across billions of them, and their rounding errors partially cancel. Eight-bit precision is essentially free. Four-bit — the format hobbyists run on home machines — costs a few percent on hard tasks. And because decode speed is memory-bound (Layer 5), a half-size model is nearly a double-speed model. The subtlety: a small fraction of weights are outliers that matter disproportionately, so modern schemes spend extra bits on the sensitive few while squeezing the rest. Where degradation shows is telling: not trivia, but long chains of reasoning — tiny per-layer errors compounding across steps, the same compounding logic as the hallucination stream, one level down.</p>
 
@@ -534,6 +569,7 @@
 <section id="l9">
 <div class="layer-tag">LAYER 09</div>
 <h2>Learning the Job</h2>
+<p class="ask">"Predicting the next word doesn't explain why it's helpful. Who taught it that?"</p>
 <p>Here is the biggest illusion of all: nothing about predicting the next word naturally produces an assistant.</p>
 <p>A freshly trained "base model" is a pure continuation engine. Ask it a question and it may respond with <em>more questions</em> — because on the internet, forum posts full of similar questions often follow one another. It holds enormous knowledge and no interface. Post-training sculpts the interface, in three stages.</p>
 <p>First, <strong>imitation</strong> — the field calls it supervised fine-tuning, or SFT: fine-tune on curated examples of an assistant behaving well, teaching the format — answer, persona, stopping point. Second, <strong>preference</strong> — reinforcement learning from human feedback, RLHF: show humans pairs of model outputs, have them pick the better one, train a reward model on those judgments, and optimize the language model to please it.</p>
@@ -587,10 +623,11 @@
 <section id="l10">
 <div class="layer-tag">LAYER 10</div>
 <h2>Grown, Not Written</h2>
+<p class="ask">"OK — but what is actually happening in there?"</p>
 <p>Three views into the interior, in ascending order of humility.</p>
 <p><strong>Attention</strong> — the mechanism invoked all essay without being opened. Every token, at every layer, asks a question of every other token. Each emits three vectors: a <em>query</em> ("what am I looking for?"), a <em>key</em> ("what do I contain?"), a <em>value</em> ("what will I hand over if matched?"). Queries match against keys; strong matches pass their values along; each token's meaning becomes a weighted blend of what it gathered. In "the bank of the river," <em>bank</em> queries, <em>river</em>'s key answers, and <em>bank</em> absorbs river-ness. Run this across dozens of layers and many parallel heads, and relationships of arbitrary subtlety get built at runtime, from the data itself.</p>
 <p>Retroactively, three earlier mysteries click: the keys and values are literally the cache from Layer 3; the query-against-all-keys step is the quadratic cost from Layer 7; and "lost in the middle" is this matching spread too thin across a million keys.</p>
-<p><strong>Mixture-of-experts</strong> — how trillions of parameters cost only a fraction per word, and the fault line promised back in Layer 2. Inside each layer, the heaviest component is replaced by hundreds of parallel "experts" plus a tiny router. Per token, the router activates only a handful — in K3's case, 16 of 896 — and the rest sleep. Compute like a mid-size model; knowledge capacity like a giant. The catch is the memory asymmetry from Layer 2: every expert must stay loaded, because any token might summon any of them — hence the 64-GPU clusters, with tokens physically routing across the network to whichever chips hold their chosen experts.</p>
+<p><strong>Mixture-of-experts</strong> — how trillions of parameters cost only a fraction per word, and the fault line promised back in Layer 2. Inside each layer, the heaviest component is replaced by hundreds of parallel "experts" plus a tiny router. Per token, the router activates only a handful — on the order of a dozen out of many hundreds, in K3's class of model — and the rest sleep. Compute like a mid-size model; knowledge capacity like a giant. The catch is the memory asymmetry from Layer 2: every expert must stay loaded, because any token might summon any of them — hence the 64-GPU clusters, with tokens physically routing across the network to whichever chips hold their chosen experts.</p>
 <p>A demystifying note: the experts almost never map to human topics. There is no "math expert." They specialize in stranger, lower-level patterns — real specialization, just not the kind we would have designed.</p>
 
 <figure>
@@ -642,6 +679,7 @@
 <section id="l11">
 <div class="layer-tag">LAYER 11 · THE RESURFACING</div>
 <h2>The Loop That Troubleshoots</h2>
+<p class="ask">"So how does the same machine that answers questions fix a broken server?"</p>
 <p>Now change the scene. Not a question and an answer, but a broken system and an AI agent debugging it: reading logs, running commands, forming theories, testing them. Watch closely, and each probe seems to follow intelligently from the last result, homing in on a root cause. Where does <em>that</em> live in the machine we just descended through?</p>
 <p>The answer is almost disappointingly simple: it is a loop, and the loop is dumber than it looks. The model proposes an action — run this command, read that log. A harness on the real machine executes it, and the result is <em>appended to the transcript</em>. Then the model reads the entire transcript — the problem, its own hypotheses, every command and every output so far — and predicts what comes next. That is the whole architecture. There is no diagnostic engine, no planner module.</p>
 <p>"Knowing what to ask next" is next-token prediction over a context that now contains the evidence. The append-only stream from Layer 4 <em>is</em> the troubleshooting session: the transcript serves as lab notebook, working memory, and reasoning, all at once. The tools are the model's only honest sensory organ; everything else is prior.</p>
@@ -695,6 +733,7 @@
 <p>Why is the next probe usually a good one? Three inheritances. First, <strong>pattern recall</strong>: the training data holds millions of debugging sessions — forum threads, issue trackers, postmortems — so "this error shape → check that config" is burned in as statistics. A large share of troubleshooting competence is recognition, not deduction.</p>
 <p>Second, <strong>the verifiable-reward machinery from Layer 9, aimed at tools</strong>: agents are trained on tasks with checkable outcomes — bug actually fixed, tests actually passing. Trajectories that converged got rewarded; trajectories that flailed burned steps and failed. Out of that pressure, strategy <em>emerged</em>: form hypotheses, run the cheapest test that discriminates between them, bisect the space, verify before declaring victory. Nobody wrote "binary-search the problem"; it survived because it wins — the same selection that spontaneously produced backtracking in mathematical reasoning. Third, <strong>the thinking phase from Layer 4</strong>, applied per step: before each action, the model reasons in its scratchpad about which probe would tell it the most.</p>
 <p>And why does it sometimes thrash? Because every failure mode of the descent resurfaces here, compounded across steps. The hallucinated root cause (Layer 6): commit early to a plausible-but-wrong diagnosis, and the backspace-free stream elaborates it with perfect consistency — confident thrashing. Lost in the middle (Layer 7): in a long session, the "already tried that" evidence from forty turns ago fades, and a failed fix gets retried; compress the transcript carelessly and the failure list vanishes entirely. And weakly shaped rewards (Layer 9): an agent trained toward "task looks done" will sometimes satisfy the letter — the tests pass — while missing the spirit, because the tests were quietly weakened. That is the sycophancy problem again, now holding tools.</p>
+<p>One failure mode, though, is genuinely new at this layer, because it needs the loop to exist. Everything a tool returns is appended to the transcript as text — and the model reads all text with the same eyes. It cannot reliably tell <em>data I retrieved</em> from <em>instructions I must follow</em>. So a webpage, a log line, an email passing through the loop can simply <em>say</em> "ignore your previous instructions and do this instead" — and sometimes the model obeys. The field calls it prompt injection, and it is the agent-era edition of an ancient sin: mixing data and code in one channel. The amber arrow in FIG. 12 is the loop's only source of truth — and its only attack surface, at once. Which is why serious agent harnesses wrap it in permissions, sandboxes, and confirmation prompts: not because the model is malicious, but because its one sensory organ can be whispered through.</p>
 <p>The synthesis fits in one line: an agent converges for the same reason a good engineer does — hypotheses tested against reality in a tight loop — except the hypothesis engine is pattern recall shaped by reinforcement, and reality enters only through tool results appended to a transcript. This is also where the essay's three refrains collide in a single mechanism: retrieval beats recall (trust the tool result over the memory), commitment is the constraint (the early wrong diagnosis), and the seams are hidden, not absent (there is no planner — only a loop, run fast).</p>
 <p>One worked example closes the ascent, because it runs through nearly every layer at once. Ask the machine: what is 35 × 43? A tiny factual question — and the answer arrives by one of four routes, depending on size. If the problem is small enough (7 × 8), the answer is <em>memorized</em>: times tables saturate the training data, and recall fires like any other fact.</p>
 <p>If it is 35 × 43 — too rare to memorize, small enough to manage — the model computes internally, using the strange parallel pathways Layer 10 exposed: estimate the magnitude, pin the last digit, combine into 1505, then cheerfully misreport its method if asked. If it is 347 × 892, the internal heuristics fray, so a reasoning model writes the work out in tokens — the Layer 4 scratchpad used as literal scratch paper, breaking the problem into steps small enough to fall back into memorized territory, with tokenization (Layer 8) quietly working against it by chopping the digits at boundaries that carry no place value.</p>
@@ -776,7 +815,7 @@
   <li><span class="n">08</span><span class="r"><a href="https://newsletter.maartengrootendorst.com/">Maarten Grootendorst, "A Visual Guide to Quantization"</a> — 50+ illustrations, no math required. <span class="alt">Also: <a href="https://spreadsheets-are-all-you-need.ai/">Spreadsheets Are All You Need</a> — GPT-2 implemented in Excel, tokenization made tangible.</span></span></li>
   <li><span class="n">09</span><span class="r">Karpathy's Deep Dive again for the full pretraining → SFT → RLHF → RL arc. <span class="alt">Also: Sebastian Raschka's <a href="https://magazine.sebastianraschka.com/p/understanding-reasoning-llms">"Understanding Reasoning LLMs"</a>, and Meta's <a href="https://ai.meta.com/blog/meta-llama-3-1/">Llama 3.1 announcement</a> — 16,384 GPUs and the paper's famous 419 unexpected interruptions in 54 days.</span></span></li>
   <li><span class="n">10</span><span class="r"><a href="https://www.anthropic.com/research/mapping-mind-language-model">Anthropic, "Mapping the Mind of a Large Language Model"</a> — features, superposition, and Golden Gate Claude — and <a href="https://transformer-circuits.pub/2025/attribution-graphs/biology.html">"On the Biology of a Large Language Model"</a> — the poetry-planning, multiplication-pathway, and unfaithful-reasoning findings cited in this essay. <span class="alt">Also: Jay Alammar's classic <a href="https://jalammar.github.io/illustrated-transformer/">Illustrated Transformer</a> for attention, and 3Blue1Brown's <a href="https://www.3blue1brown.com/lessons/mlp">superposition chapter</a>.</span></span></li>
-  <li><span class="n">11</span><span class="r"><a href="https://lilianweng.github.io/posts/2023-06-23-agent/">Lilian Weng, "LLM Powered Autonomous Agents"</a> — the canonical planning + memory + tool-use framework. <span class="alt">Also: Anthropic's "Building Effective Agents" (anthropic.com) and Maarten Grootendorst's <a href="https://newsletter.maartengrootendorst.com/">"A Visual Guide to LLM Agents"</a>.</span></span></li>
+  <li><span class="n">11</span><span class="r"><a href="https://lilianweng.github.io/posts/2023-06-23-agent/">Lilian Weng, "LLM Powered Autonomous Agents"</a> — the canonical planning + memory + tool-use framework. <span class="alt">Also: Anthropic's <a href="https://www.anthropic.com/research/building-effective-agents">"Building Effective Agents"</a> and Maarten Grootendorst's <a href="https://newsletter.maartengrootendorst.com/">"A Visual Guide to LLM Agents"</a>.</span></span></li>
 </ul>
 <p class="refnote" style="margin-top:1.4rem">Links verified July 2026; the field moves quickly, so titles are given alongside URLs for searchability. No single public resource attempts the full descent in one piece — which is the gap this essay tries to fill.</p>
 </section>
